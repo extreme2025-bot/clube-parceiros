@@ -284,11 +284,11 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- Parceiro registra o uso do desconto após validar o QR
-create or replace function public.register_redemption(p_member_no bigint, p_token text, p_offer_id uuid default null, p_amount numeric default null)
+create or replace function public.register_redemption(p_member_no bigint, p_token text, p_offer_id uuid default null, p_amount numeric default null, p_partner_id uuid default null)
 returns public.redemptions
 language plpgsql security definer set search_path = public as $$
 declare
-  v_partner uuid := public.my_partner_id();
+  v_partner uuid := case when public.is_admin() and p_partner_id is not null then p_partner_id else public.my_partner_id() end;
   v_member  public.profiles;
   v_offer   public.offers;
   v_row     public.redemptions;
@@ -405,7 +405,7 @@ create or replace view public.v_partner_redemptions as
   where r.partner_id = public.my_partner_id() or public.is_admin();
 
 create or replace view public.v_admin_members as
-  select p.id, p.member_no, p.full_name, p.email, p.phone, p.role, p.status, p.blocked_reason,
+  select p.id, p.member_no, p.full_name, p.email, p.phone, p.role, p.status, p.blocked_reason, p.partner_id,
          p.created_at, p.terms_accepted_at, p.marketing_opt_in,
          c.name as city, op.name as origin_partner, pp.name as partner_name,
          (select count(*) from public.redemptions r where r.member_id = p.id) as redemptions
@@ -489,7 +489,7 @@ drop policy if exists redemptions_admin on public.redemptions;
 create policy redemptions_admin on public.redemptions for all using (public.is_admin()) with check (public.is_admin());
 
 -- Permissões das funções
-revoke execute on function public.register_redemption(bigint, text, uuid, numeric) from anon;
+revoke execute on function public.register_redemption(bigint, text, uuid, numeric, uuid) from anon;
 revoke execute on function public.admin_set_status(uuid, public.account_status, text) from anon;
 revoke execute on function public.admin_delete_member(uuid, boolean, text) from anon;
 revoke execute on function public.admin_set_role(uuid, public.app_role, uuid) from anon;
