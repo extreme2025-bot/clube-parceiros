@@ -461,3 +461,15 @@ video.scan { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 1
 .pback { gap: 4cqw; padding-right: 2cqw; }
 .pback__code { font-size: 5.4cqw; letter-spacing: .03em; }
 .pback__side { padding-right: 1cqw; }
+
+/* verso: medidas fixas em relação à largura do cartão (sem altura percentual, que o Safari do iPhone calcula diferente) */
+.pflip .pcard { aspect-ratio: auto; height: 63cqw; }
+.pcard--back { padding: 0 !important; }
+.pback { position: absolute !important; inset: 6cqw 6cqw 6cqw 6cqw; display: flex; gap: 5cqw; align-items: center; height: auto; padding: 0; }
+.pback__qr { flex: none; width: 51cqw !important; height: 51cqw !important; max-width: none !important; min-height: 0 !important;
+  aspect-ratio: auto; padding: 2.4cqw !important; box-sizing: border-box; display: block !important; }
+.pback__qr svg, .pback__qr canvas, .pback__qr img { width: 100% !important; height: 100% !important; display: block; }
+.pback__side { flex: 1 1 auto; min-width: 0; padding: 0; }
+.pback__code { font-size: 5cqw; white-space: normal; word-break: break-all; }
+.pback__left { font-size: 2.5cqw; }
+.pback__no { font-size: 2.8cqw; }
