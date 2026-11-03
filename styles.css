@@ -436,3 +436,28 @@ video.scan { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 1
 .pcard__since { font-size: 3.4cqw; }
 .pcard__club { font-size: 3cqw; letter-spacing: .12em; }
 .pcard__tier { font-size: 2.1cqw; letter-spacing: .1em; }
+
+/* ---------- cartão que vira: frente premium, verso com QR ---------- */
+.pflip { perspective: 1400px; margin: 14px auto 0; width: 100%; max-width: min(100%, 420px); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.pflip:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 22px; }
+.pflip__inner { display: grid; transition: transform .7s cubic-bezier(.2,.75,.2,1); transform-style: preserve-3d; }
+.pflip.is-flipped .pflip__inner { transform: rotateY(180deg); }
+.pflip__face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; min-width: 0; }
+.pflip__face .pcard-wrap { margin-top: 0; max-width: 100%; }
+.pflip__back { transform: rotateY(180deg); }
+.pcard--back { padding: 4.5cqw; display: block; }
+.pback { position: relative; z-index: 2; height: 100%; display: grid; grid-template-columns: auto 1fr; gap: 4.5cqw; align-items: center; }
+.pback__qr { width: auto !important; height: 100%; aspect-ratio: 1; min-height: 0 !important; padding: 2.2cqw !important; border-radius: 3cqw !important; margin: 0 !important;
+  box-shadow: 0 0 0 1px rgba(233,200,121,.5), 0 6px 16px rgba(0,0,0,.6); }
+.pback__qr svg { width: 100%; height: 100%; }
+.pback__side { min-width: 0; display: grid; gap: 1.6cqw; }
+.pback__code { font-size: 6.4cqw; font-weight: 600; letter-spacing: .06em; line-height: 1.1; white-space: nowrap;
+  background: linear-gradient(180deg, #fff6dc, #e9c879 60%, #b8862b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pback .countdown { margin: 0; }
+.pback__left { font-size: 2.6cqw; color: rgba(233,215,166,.75); }
+.pback__no { font-size: 3cqw; color: #e9d7a6; letter-spacing: .14em; margin-top: 1cqw; }
+.pflip__hint { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .pflip__inner { transition: none; } }
+.pback { gap: 4cqw; padding-right: 2cqw; }
+.pback__code { font-size: 5.4cqw; letter-spacing: .03em; }
+.pback__side { padding-right: 1cqw; }

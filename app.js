@@ -705,6 +705,15 @@
 
   (function () { const b = document.getElementById('brand-emblem'); if (b && window.ClubEmblem) b.innerHTML = window.ClubEmblem({ size: 38 }); })();
 
+  function flipCard(force) {
+    const f = document.getElementById('pflip'); if (!f) return;
+    const on = typeof force === 'boolean' ? force : !f.classList.contains('is-flipped');
+    f.classList.toggle('is-flipped', on); f.setAttribute('aria-pressed', String(on));
+    const b = document.getElementById('flip-btn'); if (b) b.textContent = on ? 'Mostrar cartão' : 'Mostrar QR';
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#pflip')) flipCard(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'pflip') { e.preventDefault(); flipCard(); } });
+
   async function viewCard() {
     const cached = LS.json(K.card);
     const offline = !sb || navigator.onLine === false;
@@ -716,14 +725,26 @@
     const blocked = card.status !== 'active';
     const isPartnerOnly = S.user && partnerOnly();
     render(`<div class="topbar">${back('home')}<button class="btn btn--sm btn--ghost" type="button" data-act="signout">Sair</button></div>
-      ${premiumCard(card, false)}
-      <div class="member member--card member--qr">
-        ${blocked ? `<div class="notice notice--bad">Sua carteirinha está bloqueada. Fale com o clube para regularizar.</div>`
-          : `<div class="qr" id="qr" aria-label="QR da carteirinha"><div class="spinner"></div></div>
-             <div class="code"><div class="code__label">Código</div><div class="code__value mono" id="qr-code">····&nbsp;····</div></div>
-             <div class="countdown"><div class="countdown__bar" id="qr-bar"></div></div>
-             <div class="small muted center" id="qr-left">Muda a cada 30 segundos. Print não vale.</div>`}
+      ${blocked ? `${premiumCard(card, false)}<div class="notice notice--bad" style="margin-top:14px">Sua carteirinha está bloqueada. Fale com o clube para regularizar.</div>` : `
+      <div class="pflip" id="pflip" role="button" tabindex="0" aria-label="Virar a carteirinha para mostrar o QR" aria-pressed="false">
+        <div class="pflip__inner">
+          <div class="pflip__face pflip__front">${premiumCard(card, false)}</div>
+          <div class="pflip__face pflip__back"><div class="pcard-wrap"><div class="pcard pcard--back">
+            <div class="pcard__grain"></div>
+            <div class="pback">
+              <div class="qr pback__qr" id="qr" aria-label="QR da carteirinha"><div class="spinner"></div></div>
+              <div class="pback__side">
+                <div class="pcard__label">Código de acesso</div>
+                <div class="pback__code mono" id="qr-code">····&nbsp;····</div>
+                <div class="countdown"><div class="countdown__bar" id="qr-bar"></div></div>
+                <div class="pback__left" id="qr-left">Muda a cada 30 s</div>
+                <div class="pback__no mono">Nº ${esc(card.member_no)}</div>
+              </div>
+            </div>
+          </div></div></div>
+        </div>
       </div>
+      <div class="pflip__hint"><button class="btn btn--primary" type="button" data-act="flip" id="flip-btn">Mostrar QR</button><span class="small muted">ou toque no cartão</span></div>`}
       ${isPartnerOnly ? `<div class="notice" style="margin-top:14px">Esta conta é de acesso de parceiro. <a href="#parceiro">Abrir área do parceiro</a>.</div>` : ''}
       <div class="section"><div class="section__head"><h2 class="h2">Como usar</h2></div>
         <div class="steps">
@@ -1431,6 +1452,7 @@
       const text = act === 'copy' ? (document.getElementById(el.dataset.target) || {}).textContent : el.dataset.text;
       try { await navigator.clipboard.writeText(String(text || '').trim()); toast('Copiado.'); } catch (ex) { toast('Não deu para copiar. Selecione e copie manualmente.'); }
     } else if (act === 'signout') { e.preventDefault(); signOut(); }
+    else if (act === 'flip') { e.preventDefault(); flipCard(); }
     else if (act === 'reload') { e.preventDefault(); S.catalogLoaded = false; route(); await loadCatalog(); route(); }
     else if (act === 'edit-me') openEditMe();
     else if (act === 'report') openReport();
