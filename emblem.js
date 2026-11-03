@@ -48,7 +48,7 @@
     <circle cx="100" cy="100" r="74" fill="url(#${id}f)" stroke="url(#${id}e)" stroke-width="2"/>
     <circle cx="100" cy="100" r="69" fill="none" stroke="url(#${id}g)" stroke-width=".8" stroke-dasharray="1.5 3.2" opacity=".8"/>
     <g filter="url(#${id}b)">${leaves.map(l => leaf(l.x, l.y, l.rot, false) + leaf(l.x, l.y, l.rot, true)).join('')}</g>
-    <path d="M100 30 l5.2 10.6 11.7 1.7 -8.5 8.2 2 11.6 -10.4 -5.5 -10.4 5.5 2 -11.6 -8.5 -8.2 11.7 -1.7z" fill="url(#${id}g)" stroke="url(#${id}e)" stroke-width=".8" filter="url(#${id}b)"/>
+    ${[-2, -1, 0, 1, 2].map(k => { const a = (k * 17 - 90) * Math.PI / 180, x = 100 + 54 * Math.cos(a), y = 104 + 54 * Math.sin(a), s = k === 0 ? 1.15 : .85; return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" d="M0 -9 l2.6 5.3 5.9 .9 -4.3 4.1 1 5.8 -5.2 -2.7 -5.2 2.7 1 -5.8 -4.3 -4.1 5.9 -.9z" fill="url(#${id}g)" stroke="url(#${id}e)" stroke-width=".6" filter="url(#${id}b)"/>`; }).join('')}
     <text x="100" y="124" text-anchor="middle" font-family="'Archivo','Arial Narrow',Impact,sans-serif" font-weight="800" font-size="56" letter-spacing="-1"
       fill="url(#${id}g)" stroke="url(#${id}e)" stroke-width="1.2" filter="url(#${id}b)" style="font-stretch:125%">CP</text>
     <text x="100" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-weight="600" font-size="9.5" letter-spacing="3.2" fill="#e9c879">SINOP · MT</text>
