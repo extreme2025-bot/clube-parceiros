@@ -387,14 +387,10 @@
       : (S.catalogLoaded && !S.catalogError ? `<div class="notice">Os parceiros aparecem aqui assim que entrarem no clube.</div>` : '');
     const pct = minPct();
     const doors = me ? `
-      <div class="member">
-        <div class="member__head"><div><div class="eyebrow">Carteirinha</div><h1 class="member__name">${esc(firstName(me.full_name) || 'Membro')}</h1><div class="member__sub">${esc(cityName(me.city_id) || CFG.CITY_LABEL || '')}</div></div>
-          <span class="chip ${me.status === 'active' ? 'chip--good' : 'chip--bad'}">${me.status === 'active' ? 'Ativo' : 'Bloqueado'}</span></div>
-        <div class="member__rows"><div class="member__row"><div class="member__label">Membro nº</div><div class="member__value member__value--big">${esc(me.member_no)}</div></div>
-          <div class="member__row"><div class="member__label">Desconto nos parceiros</div><div class="member__value member__value--big">${pctTxt(pct)}%+</div></div></div>
-        <div class="actions" style="margin-top:0"><a class="btn btn--primary" href="#carteirinha">Abrir carteirinha com QR</a>${S.myPartners.length ? `<a class="btn" href="#parceiro">Área do parceiro</a>` : ''}</div>
-      </div>` : `
-      <div class="member">
+      <a class="pcard-link" href="#carteirinha" aria-label="Abrir carteirinha">${premiumCard({ member_no: me.member_no, first_name: firstName(me.full_name), since: me.created_at }, false)}</a>
+      <div class="actions"><a class="btn btn--primary" href="#carteirinha">Abrir carteirinha com QR</a>${S.myPartners.length ? `<a class="btn" href="#parceiro">Área do parceiro</a>` : ''}</div>` : `
+      ${premiumCard({}, true)}
+      <div class="member" style="margin-top:16px">
         <div class="eyebrow">Grátis · ${esc(CFG.CITY_LABEL || 'Sinop · MT')}</div>
         <h1 class="member__name" style="margin-top:4px">Desconto em quem você já usa.</h1>
         <p class="lead" style="margin:0">Barbearia, academia, dentista, peças, rádios e ferramentas. Entre no clube, mostre a carteirinha e pague menos.</p>
@@ -422,6 +418,7 @@
           <div class="step"><span class="step__n">3</span><span class="step__t"><b>Mostre a carteirinha</b> no balcão ou diga seu número no WhatsApp. O parceiro valida em segundos.</span></div>
         </div></div>
       ${footer()}`);
+    startTilt();
   }
 
   function partnerTile(p, wide) {
@@ -670,20 +667,57 @@
     return String(data);
   }
 
+
+  // ------------------------------------------------------------------ cartão premium (metal preto, emblema dourado, brilho que acompanha o celular)
+  function premiumCard(card, preview) {
+    const founder = !preview && Number(card.member_no) < 1500;
+    const name = preview ? 'SEU NOME AQUI' : (card.first_name || 'Membro');
+    const no = preview ? '•••• ••••' : String(card.member_no).padStart(4, '0').replace(/(\d{4})$/, '$1');
+    const since = card.since ? new Date(card.since).toLocaleDateString('pt-BR', { month: '2-digit', year: '2-digit' }) : new Date().toLocaleDateString('pt-BR', { month: '2-digit', year: '2-digit' });
+    return `<div class="pcard-wrap${preview ? ' pcard-wrap--preview' : ''}"><div class="pcard" data-tilt>
+      <div class="pcard__sheen"></div><div class="pcard__grain"></div>
+      <div class="pcard__top"><span class="pcard__club">${esc(CFG.CLUB_NAME).toUpperCase()}</span><span class="pcard__tier">${founder ? 'MEMBRO FUNDADOR' : 'MEMBRO'}</span></div>
+      <div class="pcard__emblem">${window.ClubEmblem ? window.ClubEmblem({ size: 108 }) : ''}</div>
+      <div class="pcard__chip" aria-hidden="true"></div>
+      <div class="pcard__no mono">${esc(preview ? no : 'Nº ' + card.member_no)}</div>
+      <div class="pcard__bottom"><div><div class="pcard__label">Membro</div><div class="pcard__name">${esc(name)}</div></div>
+        <div class="pcard__since"><div class="pcard__label">Desde</div><div class="mono">${esc(since)}</div></div></div>
+    </div></div>`;
+  }
+  function startTilt() {
+    const cards = document.querySelectorAll('[data-tilt]'); if (!cards.length) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const set = (x, y) => cards.forEach(c => { c.style.setProperty('--rx', (y * -10).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); c.style.setProperty('--mx', (50 + x * 50).toFixed(1) + '%'); c.style.setProperty('--my', (50 + y * 50).toFixed(1) + '%'); });
+    cards.forEach(c => {
+      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
+      c.addEventListener('pointerleave', () => set(0, 0));
+    });
+    if (window._tiltOrient) window.removeEventListener('deviceorientation', window._tiltOrient);
+    window._tiltOrient = e => { if (e.gamma == null) return; set(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30))); };
+    window.addEventListener('deviceorientation', window._tiltOrient);
+    let t0 = performance.now();
+    const idle = now => { if (!document.querySelector('[data-tilt]')) return; const k = (now - t0) / 1000; if (!c0.moved) set(Math.sin(k * .6) * .35, Math.cos(k * .45) * .25); requestAnimationFrame(idle); };
+    const c0 = { moved: false };
+    cards.forEach(c => c.addEventListener('pointermove', () => { c0.moved = true; }, { once: true }));
+    window.addEventListener('deviceorientation', () => { c0.moved = true; }, { once: true });
+    requestAnimationFrame(idle);
+  }
+
+  (function () { const b = document.getElementById('brand-emblem'); if (b && window.ClubEmblem) b.innerHTML = window.ClubEmblem({ size: 38 }); })();
+
   async function viewCard() {
     const cached = LS.json(K.card);
     const offline = !sb || navigator.onLine === false;
     if (!S.user && !(offline && cached)) return go('entrar');
     let me = S.profile;
     if (!me && S.user && sb) { await loadMe(); me = S.profile; }
-    const card = me ? { uid: me.id, member_no: me.member_no, first_name: firstName(me.full_name), status: me.status } : cached;
+    const card = me ? { uid: me.id, member_no: me.member_no, first_name: firstName(me.full_name), status: me.status, since: me.created_at } : cached;
     if (!card) return render(`<div class="topbar">${back('home')}</div><div class="notice" style="margin-top:16px">Não encontramos sua carteirinha. Se acabou de se cadastrar, atualize a página em instantes.</div>${footer()}`);
     const blocked = card.status !== 'active';
     const isPartnerOnly = S.user && partnerOnly();
     render(`<div class="topbar">${back('home')}<button class="btn btn--sm btn--ghost" type="button" data-act="signout">Sair</button></div>
-      <div class="member member--card">
-        <div class="member__head"><div><div class="eyebrow">${esc(CFG.CLUB_NAME)}</div><h1 class="member__name">${esc(card.first_name || 'Membro')}</h1><div class="member__sub">Membro nº <b class="mono">${esc(card.member_no)}</b></div></div>
-          <span class="chip ${blocked ? 'chip--bad' : 'chip--good'}">${blocked ? 'Bloqueado' : 'Ativo'}</span></div>
+      ${premiumCard(card, false)}
+      <div class="member member--card member--qr">
         ${blocked ? `<div class="notice notice--bad">Sua carteirinha está bloqueada. Fale com o clube para regularizar.</div>`
           : `<div class="qr" id="qr" aria-label="QR da carteirinha"><div class="spinner"></div></div>
              <div class="code"><div class="code__label">Código</div><div class="code__value mono" id="qr-code">····&nbsp;····</div></div>
@@ -712,6 +746,7 @@
         <div class="actions"><button class="btn" type="button" data-act="edit-me">Editar meus dados</button><a class="btn" href="#recuperar">Trocar senha</a></div>
         <p class="small muted">Para excluir sua conta, fale com o clube. O parceiro nunca recebe seus dados: na validação ele vê só seu primeiro nome e número, naquele instante.</p></div>` : `<div class="notice" style="margin-top:16px">Sem internet: mostrando a carteirinha guardada neste aparelho.</div>`}
       ${footer()}`);
+    startTilt();
     if (!blocked) startQr(card);
     if (S.user) loadMyUses();
   }

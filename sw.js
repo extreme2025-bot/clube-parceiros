@@ -2,9 +2,9 @@
  * Objetivo: a carteirinha abrir sem internet depois de aberta uma vez.
  * Nunca guarda chamadas ao banco (supabase.co) nem nada que não seja GET. */
 'use strict';
-const CACHE = 'clube-v2-1';
+const CACHE = 'clube-v2-2';
 const SHELL = [
-  'app.html', 'app.js', 'styles.css', 'config.js', 'qr-code.js', 'assets/icon.svg', 'assets/icon-180.png',
+  'app.html', 'app.js', 'styles.css', 'config.js', 'qr-code.js', 'emblem.js', 'assets/icon.svg', 'assets/icon-180.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
 ];
