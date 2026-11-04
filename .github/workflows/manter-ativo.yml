@@ -34,4 +34,6 @@ jobs:
             [ "$n" -gt 0 ] || { echo "::error::$t veio vazia: o banco pode estar pausado"; exit 1; }
           done
       - name: Conferir o site
-        run: curl -sS --fail --retry 2 --max-time 30 -o /dev/null -w "app.html: %{http_code}\n" https://extreme2025-bot.github.io/clube-parceiros/app.html
+        run: |
+          curl -sS --fail --retry 2 --max-time 30 -o /dev/null -w "app.html: %{http_code}\n" \
+            https://extreme2025-bot.github.io/clube-parceiros/app.html
