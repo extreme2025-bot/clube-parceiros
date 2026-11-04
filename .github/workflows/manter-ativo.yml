@@ -1,0 +1,37 @@
+# Mantém o banco do clube ativo e avisa se o site ou o banco caírem.
+# O Supabase gratuito pausa o projeto depois de 7 dias com pouco uso do banco; algumas leituras por dia
+# bastam para evitar isso (supabase.com/docs/guides/platform/project-pausing).
+# Só leitura: lê as duas vitrines públicas e a página do app; não grava nada e não conta como clique.
+# Se falhar, o GitHub manda e-mail para a conta que fez o último commit deste arquivo.
+# Atenção: em repositório público, o GitHub desliga agendamentos depois de 60 dias sem nenhum commit.
+name: Manter o banco do clube ativo
+
+on:
+  schedule:
+    - cron: '17 2,10,18 * * *'   # 22:17, 06:17 e 14:17 em Sinop (UTC-4)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ler-vitrine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: config.js
+          sparse-checkout-cone-mode: false
+      - name: Ler parceiros e ofertas no banco
+        run: |
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" config.js | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" config.js | head -1)
+          for t in v_public_partners v_public_offers; do
+            n=$(curl -sS --fail --retry 2 --max-time 30 -H "apikey: $KEY" "$URL/rest/v1/$t?select=id&limit=100" \
+                | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+            echo "$t: $n linhas"
+            [ "$n" -gt 0 ] || { echo "::error::$t veio vazia: o banco pode estar pausado"; exit 1; }
+          done
+      - name: Conferir o site
+        run: curl -sS --fail --retry 2 --max-time 30 -o /dev/null -w "app.html: %{http_code}\n" https://extreme2025-bot.github.io/clube-parceiros/app.html

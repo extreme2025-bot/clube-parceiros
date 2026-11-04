@@ -140,6 +140,8 @@
       [/Invalid login credentials/i, 'E-mail ou senha incorretos.'],
       [/Email not confirmed/i, 'Confirme seu e-mail antes de entrar (veja a caixa de entrada e o spam).'],
       [/rate limit|too many|over_email_send_rate/i, 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'],
+      // sem e-mail próprio configurado no Supabase, o envio só vai para a equipe do projeto (auditoria 03/11, C1)
+      [/email_address_not_authorized|not authorized/i, 'O cadastro está temporariamente indisponível. Fale com o clube pelo WhatsApp.'],
       [/invalid.*email|Unable to validate email/i, 'E-mail inválido.'],
       [/same_password|should be different/i, 'A nova senha precisa ser diferente da atual.'],
       [/is_safe_url|_url_check|website_check|booking_url_check|maps_url_check/i, 'Link inválido: use um endereço completo que comece com https://'],
