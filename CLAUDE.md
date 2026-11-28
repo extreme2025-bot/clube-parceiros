@@ -11,6 +11,14 @@
    O porteiro (gancho em `.claude/settings.json`) bloqueia `git push`, abrir ou juntar PR e disparar fluxo do GitHub de commit que não passou.
    Teste que não roda nesta máquina: `.claude/conferir.sh --sem-teste "motivo"`, e o motivo vai no PR. Cole no PR o resumo que o script imprime.
 
+## Juntar e implantar sem esperar o dono (desde 28/11/2026, ordem do dono: "Pode juntar e implantar, se passou nunca espere por mim, adicione essa regra. O processo não pode me esperar nessas etapas")
+
+1. Teste pontual passou (`.claude/conferir.sh`) e o GitHub verde no PR: junte o PR na hora
+   (`gh api -X PUT repos/extreme2025-bot/clube-parceiros/pulls/<n>/merge -f merge_method=merge`). Juntar no main é a implantação. Não peça licença.
+2. Falhou em qualquer etapa: corrija e repita. Ao dono só vai o que não deu para resolver, com a causa e o que falta dele.
+3. Depois de juntar, avise o dono num resumo curto: o que entrou e os testes que passaram. O aviso não é pedido de licença.
+4. Continuam com o dono: ação de dinheiro real e a parte fiscal.
+
 ## Economia
 - Arquivo grande: Grep primeiro, Read só do trecho. Saída de comando vai para arquivo; para a conversa, só o resumo e as linhas de falha.
 - Uma tarefa por chat e chat novo a cada entrega: conversa longa custa mais a cada mensagem.
